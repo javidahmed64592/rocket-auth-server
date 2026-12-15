@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "A local Rocket authentication server."
 edition = "2024"
 repository = "https://github.com/javidahmed64592/rocket-auth-server"
-homepage = "https://github.com/javidahmed64592/rocket-auth-server"
 license = "MIT"
 authors = ["Javid Ahmed <javidahmed@icloud.com>"]
 
