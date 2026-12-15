@@ -4,7 +4,6 @@ version = "0.1.0"
 description = "A local Rocket authentication server."
 edition = "2024"
 repository = "https://github.com/javidahmed64592/rocket-auth-server"
-homepage = "https://github.com/javidahmed64592/rocket-auth-server"
 license = "MIT"
 authors = ["Javid Ahmed <javidahmed@icloud.com>"]
 
@@ -21,8 +20,8 @@ path = "src/bin/create_user.rs"
 [dependencies]
 argon2 = "0.5.3"
 dotenvy = "0.15.7"
-rocket = { version = "0.5.1", features = ["json", "secrets"] }
-rocket_db_pools = { version = "0.2.0", features = ["sqlx_sqlite"] }
+rocket = { version = "0.5.4", features = ["json", "secrets"] }
+rocket_db_pools = { version = "0.3.0", features = ["sqlx_sqlite"] }
 rpassword = "7.5.4"
 serde = { version = "1.0.228", features = ["derive"] }
 tokio = { version = "1.52.3", features = ["rt-multi-thread", "macros"] }

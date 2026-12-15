@@ -69,18 +69,7 @@ feature-depth = 1
 #db-urls = ["https://github.com/rustsec/advisory-db"]
 # A list of advisory IDs to ignore. Note that ignored advisories will still
 # output a note when they are encountered.
-ignore = [
-    # paste is unmaintained but is a transitive dependency of rocket_db_pools
-    { id = "RUSTSEC-2024-0436", reason = "transitive dependency via rocket_db_pools; no fix available without upgrading rocket" },
-    # rustls-pemfile is unmaintained but is a transitive dependency of sqlx via rocket_db_pools
-    { id = "RUSTSEC-2025-0134", reason = "transitive dependency via rocket_db_pools/sqlx; no fix available without upgrading rocket" },
-    # rustls-webpki vulnerabilities - transitive via sqlx 0.7 / rocket_db_pools 0.2
-    { id = "RUSTSEC-2026-0098", reason = "transitive dependency via rocket_db_pools/sqlx 0.7; no fix available without upgrading rocket" },
-    { id = "RUSTSEC-2026-0099", reason = "transitive dependency via rocket_db_pools/sqlx 0.7; no fix available without upgrading rocket" },
-    { id = "RUSTSEC-2026-0104", reason = "transitive dependency via rocket_db_pools/sqlx 0.7; no fix available without upgrading rocket" },
-    # sqlx binary protocol vulnerability - fixed in sqlx 0.8+, blocked by rocket_db_pools 0.2
-    { id = "RUSTSEC-2024-0363", reason = "transitive dependency via rocket_db_pools 0.2 which requires sqlx 0.7; no fix available without upgrading rocket" },
-]
+ignore = []
 # If this is true, then cargo deny will use the git executable to fetch advisory database.
 # If this is false, then it uses a built-in git library.
 # Setting this to true can be helpful if you have special authentication requirements that cargo-deny does not support.
@@ -114,6 +103,10 @@ exceptions = [
     # Each entry is the crate and version constraint, and its specific allow
     # list
     #{ allow = ["Zlib"], crate = "adler32" },
+    # foldhash is a transitive dependency of sqlx via hashbrown
+    { allow = ["Zlib"], crate = "foldhash" },
+    # webpki-roots is Mozilla's root certificate list, distributed under a permissive data license
+    { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
 ]
 
 # Some crates don't have (easily) machine readable licensing information,
