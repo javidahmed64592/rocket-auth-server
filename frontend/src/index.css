@@ -1,9 +1,9 @@
 :root {
   font:
-    18px/145% system-ui,
-    "Segoe UI",
-    Roboto,
-    sans-serif;
+    18px/145% "JetBrains Mono",
+    "Fira Code",
+    Consolas,
+    monospace;
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -13,6 +13,7 @@
 
 body {
   margin: 0;
+  background: #0a0a0a;
 }
 
 #root {

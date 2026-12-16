@@ -23,7 +23,8 @@ export default function LoginForm({
       onSubmit={handleSubmit}
       elevation={3}
       sx={{
-        width: 320,
+        width: 400,
+        maxWidth: "100%",
         display: "flex",
         flexDirection: "column",
         gap: 2,
