@@ -8,8 +8,8 @@ license = "MIT"
 authors = ["Javid Ahmed <javidahmed@icloud.com>"]
 
 [package.metadata.wix]
-upgrade-guid = "5C25D2FE-94E1-4BD1-9DD5-4BA37A737700"
-path-guid = "330E736F-2F5D-402C-9731-C6147B1CAE0A"
+upgrade-guid = "D1A32947-5BFC-4C1A-9AB0-5333F62C2AA6"
+path-guid = "A71BBA1B-B6D3-4056-A7FA-F6FACFDD46DA"
 license = false
 eula = false
 
