@@ -45,3 +45,4 @@ services:
 
 networks:
   authnet:
+    name: authnet

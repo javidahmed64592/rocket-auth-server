@@ -110,7 +110,27 @@ After successful authentication, you will be redirected back to the original sit
 ### Adding a new protected site
 
 1. Create `nginx/templates/<appname>-site.conf.template`. Use `<appname>${AUTH_COOKIE_DOMAIN}` for `server_name` — only the app-name prefix is hardcoded; the domain is injected at container startup from the shared `AUTH_COOKIE_DOMAIN` env var.
-2. If the upstream runs on the **host machine** (outside Docker), use `proxy_pass http://host.docker.internal:<port>;` — `host.docker.internal` is mapped to the host via `extra_hosts` in `docker-compose.yml`.
+2. Add the app's container to the shared `authnet` network and remove its `ports:` section, so nginx is the only way to reach it:
+
+   ```yaml
+   services:
+     <appname>:
+       networks:
+         - authnet
+
+   networks:
+     authnet:
+       external: true
+   ```
+
+   Then point nginx at the container by name. The variable makes nginx resolve the name on each request, so it still starts when the app is down:
+
+   ```nginx
+   set $upstream_app <container>:<port>;
+   proxy_pass http://$upstream_app;
+   ```
+
+   If the upstream runs directly on the **host machine** (outside Docker), use `proxy_pass http://host.docker.internal:<port>;` instead — `host.docker.internal` is mapped to the host via `extra_hosts` in `docker-compose.yml`. Make sure that port can't be reached from other machines, because requests sent straight to it skip the login.
 3. Include `include /etc/nginx/snippets/auth.conf;` and `add_header Cache-Control "no-store" always;` in the protected location block.
 4. Ensure the hostname shares the same root domain as `AUTH_COOKIE_DOMAIN` so the session cookie is sent.
 5. The wildcard TLS certificate covers any subdomain — no regeneration needed.

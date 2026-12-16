@@ -1,5 +1,5 @@
-# Example configuration for a protected site running on the host (outside Docker).
-# Copy this template to `nginx/templates/<appname>-site.conf.template` and edit the `<appname>` and `<App port>` placeholders.
+# Example configuration for a protected site running in a container on the `authnet` network, with no published ports.
+# Copy this template to `nginx/templates/<appname>-site.conf.template` and edit the `<appname>`, `<container>` and `<App port>` placeholders.
 # The `<appname>` prefix is hardcoded; the domain is injected at container startup from the shared `AUTH_COOKIE_DOMAIN` env var.
 
 server {
@@ -23,7 +23,8 @@ server {
         add_header X-User $auth_user always;
         add_header Cache-Control "no-store" always;
 
-        proxy_pass http://host.docker.internal:<App port>;
+        set $upstream_app <container>:<App port>;
+        proxy_pass http://$upstream_app;
         proxy_set_header Host $host;
         proxy_set_header Cookie $http_cookie;
         proxy_set_header X-Real-IP $remote_addr;
