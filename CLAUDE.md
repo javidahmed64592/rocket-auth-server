@@ -13,11 +13,15 @@ Every site shares one cookie, set for `AUTH_COOKIE_DOMAIN`, so one login covers 
 
 ## Layout
 
-- `src/main.rs` - Starts Rocket, and serves the API and the login page
+- `src/lib.rs` - `build()`, which puts the server together, and serves the login page
+- `src/main.rs` - Loads `.env` and starts the server
 - `src/auth.rs` - `/api/login`, `/api/logout` and `/api/verify`
-- `src/db.rs` - The user database, and a check at startup that it exists
+- `src/db.rs` - The user database, adding users, and a check at startup that it exists
 - `src/bin/create_user.rs` - Command to add users, which also creates the database
+- `tests/server.rs` - Tests that send requests to the whole server
+- `docs/maintenance_guide.md` - Development guide, included in the published documentation
 - `frontend/` - Login and error pages (Vite, React, TypeScript and MUI), built into `static/`
+- `frontend/src/lib/redirect.ts` - Decides where the login page may send someone afterwards
 - `frontend/src/lib/theme.ts` - The neon terminal theme, the same file in `pi-mcp-server` and `rust-base-server`. Change it in all of them
 - `nginx/snippets/auth.conf.template` - The login check, included by every protected site
 - `nginx/templates/` - One file per site. Only the auth and test sites are committed
@@ -31,6 +35,8 @@ Every site shares one cookie, set for `AUTH_COOKIE_DOMAIN`, so one login covers 
 - **Set the upstream through a variable** (`set $upstream_app container:port;`). nginx then looks the name up for each request, and still starts when the app is down.
 - **API calls can't follow the login redirect.** Clients such as MCP servers need their own location without `auth_request`, and their own check.
 - **`AUTH_COOKIE_DOMAIN` and `VITE_AUTH_COOKIE_DOMAIN` must match.** The second is built into the login page, which refuses to redirect to any other domain. Rebuild the image after changing it.
+- **Check the scheme of a redirect as well as its domain.** `javascript://app.lab.home.arpa/...` is under the domain, and opening it runs a script on the login site.
+- **Both Docker stages use the same Debian release.** A newer one for the build can need a C library that the runtime image doesn't have.
 - **Changing `ROCKET_SECRET_KEY` logs everyone out.**
 - **The server opens the database read-only.** Only `create-user` writes to it.
 
@@ -46,11 +52,18 @@ A hostname without a template gets the login site instead of an error, so a page
 docker compose up -d --build                                               # Build and start everything
 docker compose run --rm rocket-auth ./create-user db/users.sqlite <name>   # Add a user
 
-cargo fmt --check && cargo clippy -- -D warnings                           # Formatting and linting
+cargo fmt --check && cargo clippy --all-targets -- -D warnings             # Formatting and linting
 cargo test && cargo deny check                                             # Tests and dependency checks
 
 # Login page, from frontend/
 npm ci
-npm run lint:check && npm run format:check                                 # Check only; lint and format make changes
+npm run quality                                                            # Type checking, linting and formatting
+npm run test                                                               # Run tests
 npm run build                                                              # Needs VITE_AUTH_COOKIE_DOMAIN to work in a browser
 ```
+
+## Conventions
+
+- Doc comments on everything, including modules and tests. `missing_docs` is a warning, and CI treats warnings as errors.
+- [rust-base-server](https://github.com/javidahmed64592/rust-base-server) is this server's template. Copy changes to shared files across by hand.
+- The version must match in `Cargo.toml` and `Cargo.lock`.

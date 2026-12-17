@@ -13,18 +13,17 @@ COPY frontend/ ./
 RUN npm run build
 
 # Stage 2: Backend build
-FROM rust:1-slim AS backend-builder
+FROM rust:1-slim-trixie AS backend-builder
 
 WORKDIR /app
 
 COPY Cargo.toml Cargo.lock ./
 COPY src/ src/
-COPY --from=frontend-builder ../static ./static
 
-RUN cargo build --release --bin rocket-auth-server --bin create-user
+RUN cargo build --release --locked
 
-# Stage 3: Runtime
-FROM debian:bookworm-slim
+# Stage 3: Runtime. Uses the same Debian release as the backend build, so the C library matches
+FROM debian:trixie-slim
 
 RUN apt-get update && apt-get install -y ca-certificates curl && rm -rf /var/lib/apt/lists/*
 
@@ -32,7 +31,7 @@ WORKDIR /app
 
 COPY --from=backend-builder /app/target/release/rocket-auth-server ./
 COPY --from=backend-builder /app/target/release/create-user ./
-COPY --from=backend-builder /app/static ./static
+COPY --from=frontend-builder /static ./static
 
 EXPOSE ${ROCKET_PORT}
 

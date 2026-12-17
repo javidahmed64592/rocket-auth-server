@@ -1453,6 +1453,7 @@ dependencies = [
  "rocket_db_pools",
  "rpassword",
  "serde",
+ "tempfile",
  "tokio",
 ]
 
