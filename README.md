@@ -20,6 +20,7 @@ It provides a secure and efficient way to manage user authentication for your ap
   - [Configure DNS](#configure-dns)
   - [Start the stack](#start-the-stack)
   - [Adding a new protected site](#adding-a-new-protected-site)
+- [Development](#development)
 - [License](#license)
 
 ## Prerequisites
@@ -136,6 +137,10 @@ After successful authentication, you will be redirected back to the original sit
 5. The wildcard TLS certificate covers any subdomain — no regeneration needed.
 6. Add a DNS record pointing the new hostname to the host machine's IP.
 7. Restart nginx: `docker compose up -d --force-recreate nginx`.
+
+## Development
+
+The [maintenance guide](docs/maintenance_guide.md) explains how to run the server without Docker, and how to test changes.
 
 ## License
 

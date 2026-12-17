@@ -26,16 +26,17 @@ jobs:
         run: cargo fmt --check
 
       - name: Type + compile check
-        run: cargo check
+        run: cargo check --all-targets
 
       - name: Lint code
-        run: cargo clippy -- -D warnings
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Run tests
         run: cargo test
 
       - name: Build release
         run: cargo build --release
+
   validate-frontend:
     runs-on: ubuntu-latest
 
@@ -50,14 +51,31 @@ jobs:
       - name: Install dependencies
         run: |
           cd frontend
-          npm install
+          npm ci
+
+      - name: Run type checking
+        run: |
+          cd frontend
+          npm run type-check
 
       - name: Run linting
         run: |
           cd frontend
-          npm run lint:check
+          npm run lint
 
       - name: Run formatting
         run: |
           cd frontend
-          npm run format:check
+          npm run format
+
+      - name: Run tests
+        run: |
+          cd frontend
+          npm run test
+
+      - name: Build frontend
+        run: |
+          cd frontend
+          npm run build
+        env:
+          VITE_AUTH_COOKIE_DOMAIN: .example.com

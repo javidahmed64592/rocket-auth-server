@@ -1,10 +1,11 @@
-import { Box } from "@mui/material";
 import { type SubmitEvent, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
+import CentredPage from "@/components/CentredPage";
 import LoginForm from "@/components/LoginForm";
 import PopupNotification from "@/components/PopupNotification";
 import { login } from "@/lib/api";
+import { isSafeRedirect } from "@/lib/redirect";
 import type { NotificationType } from "@/types/types";
 
 const AUTH_COOKIE_DOMAIN = import.meta.env.VITE_AUTH_COOKIE_DOMAIN;
@@ -17,24 +18,11 @@ export default function Login() {
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get("redirect");
 
-  function isSafeRedirect(url: string | null) {
-    if (!url) {
-      return false;
-    }
-
-    try {
-      const parsed = new URL(url!, window.location.origin);
-      return parsed.hostname.endsWith(AUTH_COOKIE_DOMAIN);
-    } catch {
-      return false;
-    }
-  }
+  const safe = isSafeRedirect(redirect, AUTH_COOKIE_DOMAIN);
 
   useEffect(() => {
-    if (!isSafeRedirect(redirect)) {
-      navigate("/error");
-    }
-  }, [redirect, navigate]);
+    if (!safe) navigate("/error");
+  }, [safe, navigate]);
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -45,45 +33,39 @@ export default function Login() {
     severity: "success",
   });
 
+  function showError(message: string) {
+    setNotification({ open: true, message, severity: "error" });
+  }
+
   function closeNotification() {
     setNotification((n) => ({ ...n, open: false }));
   }
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!safe) return;
     setSubmitting(true);
     try {
-      const ok = await login(username, password);
-      if (ok) {
+      if (await login(username, password)) {
         setNotification({
           open: true,
           message: "Login successful!",
           severity: "success",
         });
-        window.location.href = redirect!;
+        window.location.href = redirect;
       } else {
-        setNotification({
-          open: true,
-          message: "Invalid username or password!",
-          severity: "error",
-        });
+        showError("Invalid username or password!");
       }
+    } catch {
+      showError("Couldn't reach the server!");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    isSafeRedirect(redirect) && (
-      <Box
-        sx={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          bgcolor: "background.default",
-        }}
-      >
+    safe && (
+      <CentredPage>
         <LoginForm
           username={username}
           setUsername={setUsername}
@@ -96,7 +78,7 @@ export default function Login() {
           notification={notification}
           onClose={closeNotification}
         />
-      </Box>
+      </CentredPage>
     )
   );
 }

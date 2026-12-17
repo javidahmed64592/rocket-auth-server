@@ -1,6 +1,14 @@
+.env*
+.git
 .github
+certs
+db
+docs/*
+!docs/maintenance_guide.md
 frontend/node_modules
+nginx
 static
 target
+tests
+var
 wix
-.env.example

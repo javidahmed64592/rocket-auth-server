@@ -26,6 +26,7 @@ target
 
 # SQLite database files
 *.sqlite
+*.sqlite-*
 
 # Frontend
 static
