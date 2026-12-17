@@ -18,6 +18,7 @@ Every site shares one cookie, set for `AUTH_COOKIE_DOMAIN`, so one login covers 
 - `src/db.rs` - The user database, and a check at startup that it exists
 - `src/bin/create_user.rs` - Command to add users, which also creates the database
 - `frontend/` - Login and error pages (Vite, React, TypeScript and MUI), built into `static/`
+- `frontend/src/lib/theme.ts` - The neon terminal theme, the same file in `pi-mcp-server` and `rust-base-server`. Change it in all of them
 - `nginx/snippets/auth.conf.template` - The login check, included by every protected site
 - `nginx/templates/` - One file per site. Only the auth and test sites are committed
 - `nginx/examples/` - The template to copy for a new site
