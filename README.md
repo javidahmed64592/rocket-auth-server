@@ -133,10 +133,11 @@ After successful authentication, you will be redirected back to the original sit
 
    If the upstream runs directly on the **host machine** (outside Docker), use `proxy_pass http://host.docker.internal:<port>;` instead — `host.docker.internal` is mapped to the host via `extra_hosts` in `docker-compose.yml`. Make sure that port can't be reached from other machines, because requests sent straight to it skip the login.
 3. Include `include /etc/nginx/snippets/auth.conf;` and `add_header Cache-Control "no-store" always;` in the protected location block.
-4. Ensure the hostname shares the same root domain as `AUTH_COOKIE_DOMAIN` so the session cookie is sent.
-5. The wildcard TLS certificate covers any subdomain — no regeneration needed.
-6. Add a DNS record pointing the new hostname to the host machine's IP.
-7. Restart nginx: `docker compose up -d --force-recreate nginx`.
+4. If the app takes uploads, set how large they can be in the `server` block, such as `client_max_body_size 16m;`. nginx refuses anything over 1 MB by default with `413 Request Entity Too Large`. Setting it in the `location` block doesn't work, as the login check still has the default limit.
+5. Ensure the hostname shares the same root domain as `AUTH_COOKIE_DOMAIN` so the session cookie is sent.
+6. The wildcard TLS certificate covers any subdomain — no regeneration needed.
+7. Add a DNS record pointing the new hostname to the host machine's IP.
+8. Restart nginx: `docker compose up -d --force-recreate nginx`.
 
 ## Development
 

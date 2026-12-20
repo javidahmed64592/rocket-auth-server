@@ -46,6 +46,8 @@ The README has the full steps. In short: copy the example template, put the app 
 
 A hostname without a template gets the login site instead of an error, so a page loading doesn't prove that the new site works.
 
+A site that takes uploads over 1 MB needs `client_max_body_size` in its `server` block. In the `location` block nginx still answers 413, because the login check keeps the default limit.
+
 ## Commands
 
 ```sh
