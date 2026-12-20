@@ -14,6 +14,10 @@ server {
     include /etc/nginx/snippets/ssl.conf;
     include /etc/nginx/snippets/auth.conf;
 
+    # For an app that takes uploads over 1 MB. This can't go into the location below, as the login
+    # check would still have the default limit
+    # client_max_body_size 16m;
+
     location / {
         auth_request /internal/auth-verify;
         error_page 401 = /internal/login-redirect;
