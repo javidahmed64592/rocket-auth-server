@@ -2,6 +2,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-auth-server/ci.yml?branch=main&style=flat-square&label=CI&logo=github)](https://github.com/javidahmed64592/rocket-auth-server/actions/workflows/ci.yml)
 [![Build](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-auth-server/build.yml?branch=main&style=flat-square&label=Build&logo=github)](https://github.com/javidahmed64592/rocket-auth-server/actions/workflows/build.yml)
 [![Docs](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-auth-server/docs.yml?branch=main&style=flat-square&label=Docs&logo=github)](https://github.com/javidahmed64592/rocket-auth-server/actions/workflows/docs.yml)
+[![Docker](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-auth-server/docker.yml?branch=main&style=flat-square&label=Docker&logo=github)](https://github.com/javidahmed64592/rocket-auth-server/actions/workflows/docker.yml)
 [![Release](https://img.shields.io/github/actions/workflow/status/javidahmed64592/rocket-auth-server/release.yml?style=flat-square&label=Release&logo=github)](https://github.com/javidahmed64592/rocket-auth-server/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 

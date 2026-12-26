@@ -1,0 +1,73 @@
+name: Docker
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Everything here is only for this run. The key overrides the empty one in .env.example
+      - name: Create certificate and secret key
+        run: |
+          mkdir certs db
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=*.lab.home.arpa" \
+            -addext "subjectAltName=DNS:*.lab.home.arpa" \
+            -keyout certs/rocket-auth.key -out certs/rocket-auth.crt
+          echo "ROCKET_SECRET_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+
+      # create-user only reads the password from a terminal, which script provides
+      - name: Create user
+        run: |
+          cp .env.example .env
+          docker compose build rocket-auth
+          (sleep 5; echo ci-password; sleep 1; echo ci-password; sleep 5) |
+            script --quiet --return --command "docker compose run --rm rocket-auth ./create-user db/users.sqlite ci" /dev/null
+
+      - uses: javidahmed64592/actions-template-rust/actions/docker/start-services@main
+
+      # Through nginx, as the server's own port isn't published
+      - name: Check login
+        run: |
+          request() {
+            curl --silent --show-error --cacert certs/rocket-auth.crt --cookie cookies --cookie-jar cookies \
+              --resolve "*:443:127.0.0.1" "$@"
+          }
+          expect() {
+            if [ "$2" != "$3" ]; then
+              echo "❌ $1: got '$2', expected '$3'"
+              exit 1
+            fi
+            echo "✅ $1"
+          }
+          status() { request --output /dev/null --write-out "%{http_code}" "$@"; }
+          log_in() {
+            status --json "{\"username\": \"ci\", \"password\": \"$1\"}" https://auth.lab.home.arpa/api/login
+          }
+          APP=https://testapp.lab.home.arpa/
+          LOGIN="302 https://auth.lab.home.arpa/login?redirect=$APP"
+          visit_app() { request --output page.html --write-out "%{http_code} %{redirect_url}" "$@" "$APP"; }
+
+          expect "The server is healthy" "$(request https://auth.lab.home.arpa/api/health)" "OK"
+          request https://auth.lab.home.arpa/login | grep '<div id="root">'
+          expect "A protected site asks for the login" "$(visit_app)" "$LOGIN"
+          expect "A made-up session is refused" "$(visit_app --header "Cookie: session=made-up")" "$LOGIN"
+          expect "A wrong password is refused" "$(log_in wrong)" "401"
+          expect "The right password is accepted" "$(log_in ci-password)" "200"
+          expect "The protected site opens" "$(visit_app)" "200 "
+          cmp page.html var/www/testapp/index.html
+          expect "Logging out works" "$(status --request POST "${APP}api/logout")" "200"
+          expect "The protected site asks for the login again" "$(visit_app)" "$LOGIN"
+
+      - uses: javidahmed64592/actions-template-rust/actions/docker/show-logs@main
+        if: always()
+
+      - uses: javidahmed64592/actions-template-rust/actions/docker/stop-services@main
+        if: always()
