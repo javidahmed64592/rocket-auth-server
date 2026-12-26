@@ -39,6 +39,7 @@ Every site shares one cookie, set for `AUTH_COOKIE_DOMAIN`, so one login covers 
 - **Both Docker stages use the same Debian release.** A newer one for the build can need a C library that the runtime image doesn't have.
 - **Changing `ROCKET_SECRET_KEY` logs everyone out.**
 - **The server opens the database read-only.** Only `create-user` writes to it.
+- **The Docker CI workflow logs in through nginx,** with a certificate, key and user that it makes for the run. It uses the `auth` and `testapp` sites, `create-user` and `.env.example`, so change it with them.
 - **The job names in `.github/workflows/` are required checks on GitHub,** and the same in every Rust repository. Renaming one blocks every pull request. The rulesets are in [actions-template-rust](https://github.com/javidahmed64592/actions-template-rust).
 
 ## Adding a Site
