@@ -39,6 +39,7 @@ Every site shares one cookie, set for `AUTH_COOKIE_DOMAIN`, so one login covers 
 - **Both Docker stages use the same Debian release.** A newer one for the build can need a C library that the runtime image doesn't have.
 - **Changing `ROCKET_SECRET_KEY` logs everyone out.**
 - **The server opens the database read-only.** Only `create-user` writes to it.
+- **The job names in `.github/workflows/` are required checks on GitHub,** and the same in every Rust repository. Renaming one blocks every pull request. The rulesets are in [actions-template-rust](https://github.com/javidahmed64592/actions-template-rust).
 
 ## Adding a Site
 
@@ -68,4 +69,5 @@ npm run build                                                              # Nee
 
 - Doc comments on everything, including modules and tests. `missing_docs` is a warning, and CI treats warnings as errors.
 - [rust-base-server](https://github.com/javidahmed64592/rust-base-server) is this server's template. Copy changes to shared files across by hand.
+- The workflows use the shared actions in [actions-template-rust](https://github.com/javidahmed64592/actions-template-rust) at `@main`, so change what a job does there.
 - The version must match in `Cargo.toml` and `Cargo.lock`.
